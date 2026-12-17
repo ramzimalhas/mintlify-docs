@@ -23,6 +23,8 @@ hooks {
     }
   }
   ["pre-commit"] {
+    // Lint what is staged: hk sets unstaged edits aside, then restores them.
+    stash = "git"
     steps {
       ["gitleaks"] = (Builtins.gitleaks) { scan = "staged" }
       ...linters
