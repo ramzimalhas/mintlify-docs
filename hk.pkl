@@ -1,0 +1,31 @@
+// Batch lint and pre-commit checks (https://hk.jdx.dev/configuration).
+//   hk check --all       every check, every file
+//   hk run pre-commit    what the Git hook runs: staged files
+amends "hk:/Config.pkl"
+
+import "hk:/Builtins.pkl"
+
+min_hk_version = "2.15.0"
+
+local linters = new Mapping<String, Step> {
+  // Parses every JSON file, docs.json included; formatting is not checked.
+  ["json"] {
+    glob = List("**/*.json")
+    check = "jq empty {{files}}"
+  }
+}
+
+hooks {
+  ["check"] {
+    steps {
+      ["gitleaks"] = Builtins.gitleaks
+      ...linters
+    }
+  }
+  ["pre-commit"] {
+    steps {
+      ["gitleaks"] = (Builtins.gitleaks) { scan = "staged" }
+      ...linters
+    }
+  }
+}
